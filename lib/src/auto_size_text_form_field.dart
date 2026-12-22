@@ -255,12 +255,23 @@ class AutoSizeTextFormField extends StatefulWidget {
   /// {@macro flutter.widgets.editableText.readOnly}
   final bool readOnly;
 
-  /// Configuration of toolbar options.
+  /// {@macro flutter.widgets.EditableText.contextMenuBuilder}
   ///
-  /// If not set, select all and paste will default to be enabled. Copy and cut
-  /// will be disabled if [obscureText] is true. If [readOnly] is true,
-  /// paste and cut will be disabled regardless.
-  final ToolbarOptions toolbarOptions;
+  /// If not provided, will build a default menu based on the platform.
+  ///
+  /// See also:
+  ///
+  ///  * [AdaptiveTextSelectionToolbar], which is built by default.
+  final EditableTextContextMenuBuilder? contextMenuBuilder;
+
+  static Widget _defaultContextMenuBuilder(
+    BuildContext context,
+    EditableTextState editableTextState,
+  ) {
+    return AdaptiveTextSelectionToolbar.editableText(
+      editableTextState: editableTextState,
+    );
+  }
 
   /// {@macro flutter.widgets.editableText.showCursor}
   final bool? showCursor;
@@ -460,7 +471,7 @@ class AutoSizeTextFormField extends StatefulWidget {
     this.maxLines = 1,
     this.expands = false,
     this.readOnly = false,
-    ToolbarOptions? toolbarOptions,
+    this.contextMenuBuilder = _defaultContextMenuBuilder,
     this.showCursor,
     this.maxLength,
     this.maxLengthEnforcement,
@@ -502,17 +513,7 @@ class AutoSizeTextFormField extends StatefulWidget {
        ),
        keyboardType =
            keyboardType ??
-           (maxLines == 1 ? TextInputType.text : TextInputType.multiline),
-       toolbarOptions =
-           toolbarOptions ??
-           (obscureText
-               ? const ToolbarOptions(selectAll: true, paste: true)
-               : const ToolbarOptions(
-                   copy: true,
-                   cut: true,
-                   selectAll: true,
-                   paste: true,
-                 ));
+           (maxLines == 1 ? TextInputType.text : TextInputType.multiline);
 
   /// The text to display.
   ///
@@ -611,7 +612,7 @@ class AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
           ? double.infinity
           : math.max(
               fontSize,
-              _textSpanWidth * MediaQuery.of(context).textScaleFactor,
+              _textSpanWidth * MediaQuery.textScalerOf(context).scale(1.0),
             ),
       child: TextFormField(
         key: widget.textFieldKey,
@@ -659,7 +660,7 @@ class AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
         textCapitalization: widget.textCapitalization,
         textDirection: widget.textDirection,
         textInputAction: widget.textInputAction,
-        toolbarOptions: widget.toolbarOptions,
+        contextMenuBuilder: widget.contextMenuBuilder,
         validator: widget.validator,
         selectionControls: widget.selectionControls,
       ),
