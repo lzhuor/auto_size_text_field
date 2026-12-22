@@ -4,65 +4,24 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'utils.dart';
 
-const double _testScreenHeight = 64;
-
-const double _testScreenWidth = 357;
-
-const _longText = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
-
-const _boxKey = Key('sized-box');
-
-double? _fontSizeOf(WidgetTester tester) =>
-    tester.widget<EditableText>(find.byType(EditableText)).style.fontSize;
-
-Widget _box(Widget child, {Key? key = _boxKey, double width = 100}) {
-  return SizedBox(
-    key: key,
-    height: _testScreenHeight,
-    width: width,
-    child: child,
-  );
-}
-
-Future<double> _widthWithTextScaler(
-  WidgetTester tester, {
-  required Widget child,
-  required double textScaleFactor,
-}) async {
-  await tester.pumpWidget(
-    MediaQuery(
-      data: MediaQueryData(textScaler: TextScaler.linear(textScaleFactor)),
-      child: MaterialApp(
-        home: Material(
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: Center(child: child),
-          ),
-        ),
-      ),
-    ),
-  );
-  return tester.widget<SizedBox>(find.byKey(_boxKey)).width!;
-}
-
 void main() {
-  testWidgets('Only Text', (tester) async {
-    await pump(
-      tester: tester,
-      widget: _box(
-        AutoSizeTextField(controller: TextEditingController()),
-        width: _testScreenWidth,
-      ),
-    );
-  });
-
   group('AutoSizeTextField', () {
+    testWidgets('Only Text', (tester) async {
+      await pump(
+        tester: tester,
+        widget: box(
+          AutoSizeTextField(controller: TextEditingController()),
+          width: testScreenWidth,
+        ),
+      );
+    });
+
     testWidgets('internal controller: text shrinks when content grows', (
       tester,
     ) async {
       await pump(
         tester: tester,
-        widget: _box(
+        widget: box(
           AutoSizeTextField(
             style: const TextStyle(fontSize: 40),
             maxLines: 1,
@@ -70,10 +29,10 @@ void main() {
         ),
       );
 
-      final before = _fontSizeOf(tester);
-      await tester.enterText(find.byType(EditableText), _longText);
+      final before = fontSizeOf(tester);
+      await tester.enterText(find.byType(EditableText), longText);
       await tester.pump();
-      final after = _fontSizeOf(tester);
+      final after = fontSizeOf(tester);
 
       expect(before, 40.0);
       expect(after, isNotNull);
@@ -86,7 +45,7 @@ void main() {
       final controller = TextEditingController();
       await pump(
         tester: tester,
-        widget: _box(
+        widget: box(
           AutoSizeTextField(
             controller: controller,
             style: const TextStyle(fontSize: 40),
@@ -95,137 +54,101 @@ void main() {
         ),
       );
 
-      final before = _fontSizeOf(tester);
-      await tester.enterText(find.byType(EditableText), _longText);
+      final before = fontSizeOf(tester);
+      await tester.enterText(find.byType(EditableText), longText);
       await tester.pump();
-      final after = _fontSizeOf(tester);
+      final after = fontSizeOf(tester);
 
       expect(before, 40.0);
       expect(after, isNotNull);
       expect(after, lessThan(before!));
     });
-  });
 
-  group('AutoSizeTextFormField', () {
-    testWidgets('initialValue without controller does not crash', (tester) async {
-      await pump(
-        tester: tester,
-        widget: _box(
-          const AutoSizeTextFormField(initialValue: 'hello world'),
-          width: _testScreenWidth,
-        ),
-      );
-
-      expect(find.byType(EditableText), findsOneWidget);
-    });
-
-    testWidgets('initialValue is visible to form validator', (tester) async {
-      String? seen;
-      final formKey = GlobalKey<FormState>();
-      await pump(
-        tester: tester,
-        widget: _box(
-          Form(
-            key: formKey,
-            child: AutoSizeTextFormField(
-              initialValue: 'hello world',
-              validator: (value) {
-                seen = value;
-                return null;
-              },
-            ),
-          ),
-          width: _testScreenWidth,
-        ),
-      );
-
-      formKey.currentState!.validate();
-
-      expect(seen, 'hello world');
-    });
-
-    testWidgets('initialValue participates in auto sizing', (tester) async {
-      await pump(
-        tester: tester,
-        widget: _box(
-          AutoSizeTextFormField(
-            initialValue: _longText,
-            style: const TextStyle(fontSize: 40),
-            maxLines: 1,
-          ),
-        ),
-      );
-
-      final fontSize = _fontSizeOf(tester);
-      expect(fontSize, isNotNull);
-      expect(fontSize, lessThan(40.0));
-    });
-
-    testWidgets('internal controller: text shrinks when content grows', (
+    testWidgets('fullwidth: false does not double-apply textScaler', (
       tester,
     ) async {
-      await pump(
-        tester: tester,
-        widget: _box(
-          AutoSizeTextFormField(
-            style: const TextStyle(fontSize: 40),
+      final width = await widthWithTextScaler(
+        tester,
+        textScaleFactor: 2.0,
+        child: box(
+          AutoSizeTextField(
+            controller: TextEditingController(text: 'abc'),
+            style: const TextStyle(fontSize: 14),
             maxLines: 1,
+            fullwidth: false,
           ),
         ),
       );
 
-      final before = _fontSizeOf(tester);
-      await tester.enterText(find.byType(EditableText), _longText);
-      await tester.pump();
-      final after = _fontSizeOf(tester);
-
-      expect(before, 40.0);
-      expect(after, isNotNull);
-      expect(after, lessThan(before!));
+      expect(width, expectedScaledWidth);
     });
 
-    testWidgets('rejects both controller and initialValue', (tester) async {
-      expect(
-        () => AutoSizeTextFormField(
-          controller: TextEditingController(),
-          initialValue: 'x',
+    testWidgets('forwards all new TextField API', (tester) async {
+      final undoController = UndoHistoryController();
+      final statesController = WidgetStatesController();
+      final magnifier = TextMagnifierConfiguration.disabled;
+      final spellCheck = const SpellCheckConfiguration.disabled();
+      final contentInsertion = ContentInsertionConfiguration(
+        onContentInserted: (_) {},
+      );
+      void onAppPrivateCommand(String action, Map<String, dynamic> data) {}
+      void onTapUpOutside(PointerUpEvent event) {}
+
+      await pump(
+        tester: tester,
+        widget: box(
+          AutoSizeTextField(
+            groupId: 'custom-group',
+            undoController: undoController,
+            statesController: statesController,
+            obscuringCharacter: '*',
+            onAppPrivateCommand: onAppPrivateCommand,
+            ignorePointers: true,
+            cursorOpacityAnimates: true,
+            cursorErrorColor: const Color(0xFFFF0000),
+            selectAllOnFocus: true,
+            onTapAlwaysCalled: true,
+            onTapUpOutside: onTapUpOutside,
+            mouseCursor: SystemMouseCursors.text,
+            contentInsertionConfiguration: contentInsertion,
+            clipBehavior: Clip.antiAlias,
+            restorationId: 'restore-id',
+            stylusHandwritingEnabled: false,
+            enableIMEPersonalizedLearning: false,
+            enableInlinePrediction: false,
+            canRequestFocus: false,
+            spellCheckConfiguration: spellCheck,
+            magnifierConfiguration: magnifier,
+            hintLocales: const [Locale('zh')],
+          ),
+          width: testScreenWidth,
         ),
-        throwsAssertionError,
+      );
+
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expectForwardedTextFieldApi(field);
+      expect(field.groupId, 'custom-group');
+      expect(field.undoController, same(undoController));
+      expect(field.statesController, same(statesController));
+      expect(field.cursorErrorColor, const Color(0xFFFF0000));
+      expect(field.onAppPrivateCommand, same(onAppPrivateCommand));
+      expect(field.onTapUpOutside, same(onTapUpOutside));
+      expect(field.mouseCursor, SystemMouseCursors.text);
+      expect(field.contentInsertionConfiguration, same(contentInsertion));
+      expect(field.spellCheckConfiguration, same(spellCheck));
+      expect(field.magnifierConfiguration, same(magnifier));
+    });
+
+    testWidgets('uses DefaultTextStyle.maxLines', (tester) async {
+      await pumpWithDefaultMaxLines(
+        tester,
+        box(AutoSizeTextField(maxLines: null), width: testScreenWidth),
+      );
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).maxLines,
+        2,
       );
     });
-  });
-
-  testWidgets('both widgets agree on width with non-unity textScaler', (
-    tester,
-  ) async {
-    const style = TextStyle(fontSize: 14);
-
-    final textFieldWidth = await _widthWithTextScaler(
-      tester,
-      textScaleFactor: 2.0,
-      child: _box(
-        AutoSizeTextField(
-          controller: TextEditingController(text: 'abc'),
-          style: style,
-          maxLines: 1,
-          fullwidth: false,
-        ),
-      ),
-    );
-
-    final formFieldWidth = await _widthWithTextScaler(
-      tester,
-      textScaleFactor: 2.0,
-      child: _box(
-        AutoSizeTextFormField(
-          initialValue: 'abc',
-          style: style,
-          maxLines: 1,
-          fullwidth: false,
-        ),
-      ),
-    );
-
-    expect(formFieldWidth, textFieldWidth);
   });
 }
