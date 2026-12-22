@@ -1,4 +1,4 @@
-part of auto_size_text_field;
+part of '../auto_size_text_field.dart';
 
 /// Flutter widget that automatically resizes text field to fit perfectly within its bounds.
 ///
@@ -242,7 +242,10 @@ class AutoSizeTextField extends StatefulWidget {
   ///  * [AdaptiveTextSelectionToolbar], which is built by default.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
-  static Widget _defaultContextMenuBuilder(BuildContext context, EditableTextState editableTextState) {
+  static Widget _defaultContextMenuBuilder(
+    BuildContext context,
+    EditableTextState editableTextState,
+  ) {
     return AdaptiveTextSelectionToolbar.editableText(
       editableTextState: editableTextState,
     );
@@ -434,7 +437,7 @@ class AutoSizeTextField extends StatefulWidget {
   /// If the [style] argument is null, the text will use the style from the
   /// closest enclosing [DefaultTextStyle].
   const AutoSizeTextField({
-    Key? key,
+    super.key,
     this.fullwidth = true,
     this.textFieldKey,
     this.style,
@@ -493,15 +496,27 @@ class AutoSizeTextField extends StatefulWidget {
     this.minLines,
     this.minWidth,
     this.selectionControls,
-  })  : textSpan = null,
-        smartDashesType = smartDashesType ?? (obscureText ? SmartDashesType.disabled : SmartDashesType.enabled),
-        smartQuotesType = smartQuotesType ?? (obscureText ? SmartQuotesType.disabled : SmartQuotesType.enabled),
-        assert(minLines == null || minLines > 0),
-        assert((minWidth == null && fullwidth == true) || fullwidth == false),
-        assert(!obscureText || maxLines == 1, 'Obscured fields cannot be multiline.'),
-        assert(maxLength == null || maxLength == TextField.noMaxLength || maxLength > 0),
-        keyboardType = keyboardType ?? (maxLines == 1 ? TextInputType.text : TextInputType.multiline),
-        super(key: key);
+  }) : textSpan = null,
+       smartDashesType =
+           smartDashesType ??
+           (obscureText ? SmartDashesType.disabled : SmartDashesType.enabled),
+       smartQuotesType =
+           smartQuotesType ??
+           (obscureText ? SmartQuotesType.disabled : SmartQuotesType.enabled),
+       assert(minLines == null || minLines > 0),
+       assert((minWidth == null && fullwidth == true) || fullwidth == false),
+       assert(
+         !obscureText || maxLines == 1,
+         'Obscured fields cannot be multiline.',
+       ),
+       assert(
+         maxLength == null ||
+             maxLength == TextField.noMaxLength ||
+             maxLength > 0,
+       ),
+       keyboardType =
+           keyboardType ??
+           (maxLines == 1 ? TextInputType.text : TextInputType.multiline);
 
   /// The text to display.
   ///
@@ -512,43 +527,46 @@ class AutoSizeTextField extends StatefulWidget {
   bool get selectionEnabled => enableInteractiveSelection;
 
   @override
-  _AutoSizeTextFieldState createState() => _AutoSizeTextFieldState();
+  AutoSizeTextFieldState createState() => AutoSizeTextFieldState();
 }
 
-class _AutoSizeTextFieldState extends State<AutoSizeTextField> {
+class AutoSizeTextFieldState extends State<AutoSizeTextField> {
   late double _textSpanWidth;
   TextEditingController? _internalController;
 
-  TextEditingController get _effectiveController => widget.controller ?? _internalController!;
+  TextEditingController get _effectiveController =>
+      widget.controller ?? _internalController!;
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, size) {
-      var defaultTextStyle = DefaultTextStyle.of(context);
+    return LayoutBuilder(
+      builder: (context, size) {
+        var defaultTextStyle = DefaultTextStyle.of(context);
 
-      var style = widget.style;
-      if (widget.style == null || widget.style!.inherit) {
-        style = defaultTextStyle.style.merge(widget.style);
-      }
-      if (style!.fontSize == null) {
-        style = style.copyWith(fontSize: AutoSizeTextField._defaultFontSize);
-      }
+        var style = widget.style;
+        if (widget.style == null || widget.style!.inherit) {
+          style = defaultTextStyle.style.merge(widget.style);
+        }
+        if (style!.fontSize == null) {
+          style = style.copyWith(fontSize: AutoSizeTextField._defaultFontSize);
+        }
 
-      var maxLines = widget.maxLines ?? defaultTextStyle.maxLines;
-      _sanityCheck();
+        var maxLines = widget.maxLines ?? defaultTextStyle.maxLines;
+        _sanityCheck();
 
-      var result = _calculateFontSize(size, style, maxLines);
-      var fontSize = result[0] as double;
-      var textFits = result[1] as bool;
+        var result = _calculateFontSize(size, style, maxLines);
+        var fontSize = result[0] as double;
+        var textFits = result[1] as bool;
 
-      Widget textField;
-      textField = _buildTextField(fontSize, style, maxLines);
-      if (widget.overflowReplacement != null && !textFits) {
-        return widget.overflowReplacement!;
-      } else {
-        return textField;
-      }
-    });
+        Widget textField;
+        textField = _buildTextField(fontSize, style, maxLines);
+        if (widget.overflowReplacement != null && !textFits) {
+          return widget.overflowReplacement!;
+        } else {
+          return textField;
+        }
+      },
+    );
   }
 
   @override
@@ -574,7 +592,7 @@ class _AutoSizeTextFieldState extends State<AutoSizeTextField> {
         _internalController = TextEditingController();
       }
       _effectiveController.addListener(_onTextChanged);
-    } 
+    }
   }
 
   @override
@@ -590,8 +608,10 @@ class _AutoSizeTextFieldState extends State<AutoSizeTextField> {
   }
 
   Widget _buildTextField(double fontSize, TextStyle style, int? maxLines) {
-    return Container(
-      width: widget.fullwidth ? double.infinity : math.max(fontSize, _textSpanWidth),
+    return SizedBox(
+      width: widget.fullwidth
+          ? double.infinity
+          : math.max(fontSize, _textSpanWidth),
       child: TextField(
         key: widget.textFieldKey,
         autocorrect: widget.autocorrect,
@@ -646,7 +666,10 @@ class _AutoSizeTextFieldState extends State<AutoSizeTextField> {
   }
 
   List _calculateFontSize(
-      BoxConstraints size, TextStyle? style, int? maxLines) {
+    BoxConstraints size,
+    TextStyle? style,
+    int? maxLines,
+  ) {
     var span = TextSpan(
       style: widget.textSpan?.style ?? style,
       text: widget.textSpan?.text ?? widget.data,
@@ -661,7 +684,10 @@ class _AutoSizeTextFieldState extends State<AutoSizeTextField> {
 
     var presetFontSizes = widget.presetFontSizes?.reversed.toList();
     if (presetFontSizes == null) {
-      num defaultFontSize = style!.fontSize!.clamp(widget.minFontSize, widget.maxFontSize);
+      num defaultFontSize = style!.fontSize!.clamp(
+        widget.minFontSize,
+        widget.maxFontSize,
+      );
       var defaultScale = defaultFontSize * userScale / style.fontSize!;
       if (_checkTextFits(span, defaultScale, maxLines, size)) {
         return [defaultFontSize * userScale, true];
@@ -707,7 +733,12 @@ class _AutoSizeTextFieldState extends State<AutoSizeTextField> {
     return [fontSize, lastValueFits];
   }
 
-  bool _checkTextFits(TextSpan text, double scale, int? maxLines, BoxConstraints constraints) {
+  bool _checkTextFits(
+    TextSpan text,
+    double scale,
+    int? maxLines,
+    BoxConstraints constraints,
+  ) {
     double constraintWidth = constraints.maxWidth;
     double constraintHeight = constraints.maxHeight;
     if (widget.decoration.contentPadding != null) {
@@ -719,14 +750,15 @@ class _AutoSizeTextFieldState extends State<AutoSizeTextField> {
       List<String?> words = text.toPlainText().split(RegExp('\\s+'));
 
       // Adds prefix and suffix text
-      if (widget.decoration.prefixText != null) words.add(widget.decoration.prefixText);
-      if (widget.decoration.suffixText != null) words.add(widget.decoration.suffixText);
+      if (widget.decoration.prefixText != null) {
+        words.add(widget.decoration.prefixText);
+      }
+      if (widget.decoration.suffixText != null) {
+        words.add(widget.decoration.suffixText);
+      }
 
       var wordWrapTp = TextPainter(
-        text: TextSpan(
-          style: text.style,
-          text: words.join('\n'),
-        ),
+        text: TextSpan(style: text.style, text: words.join('\n')),
         textAlign: widget.textAlign,
         textDirection: widget.textDirection ?? TextDirection.ltr,
         textScaler: TextScaler.linear(scale),
@@ -736,22 +768,26 @@ class _AutoSizeTextFieldState extends State<AutoSizeTextField> {
       );
 
       wordWrapTp.layout(maxWidth: constraintWidth);
-      double _width = (widget.decoration.contentPadding != null) ? wordWrapTp.width + widget.decoration.contentPadding!.horizontal : wordWrapTp.width;
-      _textSpanWidth = math.max(_width, widget.minWidth ?? 0);
+      double width = (widget.decoration.contentPadding != null)
+          ? wordWrapTp.width + widget.decoration.contentPadding!.horizontal
+          : wordWrapTp.width;
+      _textSpanWidth = math.max(width, widget.minWidth ?? 0);
 
-      if (wordWrapTp.didExceedMaxLines || wordWrapTp.width > constraints.maxWidth) {
+      if (wordWrapTp.didExceedMaxLines ||
+          wordWrapTp.width > constraints.maxWidth) {
         return false;
       }
     }
 
     String word = text.toPlainText();
 
-    if (word.length > 0) {
+    if (word.isNotEmpty) {
       // replace all \n with 'space with \n' to prevent dropping last character to new line
       var textContents = text.text ?? '';
       word = textContents.replaceAll('\n', ' \n');
       // \n is 10, <space> is 32
-      if (textContents.codeUnitAt(textContents.length - 1) != 10 && textContents.codeUnitAt(textContents.length - 1) != 32) {
+      if (textContents.codeUnitAt(textContents.length - 1) != 10 &&
+          textContents.codeUnitAt(textContents.length - 1) != 32) {
         word += ' ';
       }
     }
@@ -777,20 +813,24 @@ class _AutoSizeTextFieldState extends State<AutoSizeTextField> {
     );
 
     tp.layout(maxWidth: constraintWidth);
-    double _width = (widget.decoration.contentPadding != null) ? tp.width + widget.decoration.contentPadding!.horizontal : tp.width;
+    double width = (widget.decoration.contentPadding != null)
+        ? tp.width + widget.decoration.contentPadding!.horizontal
+        : tp.width;
 
-    double _height = (widget.decoration.contentPadding != null) ? tp.height + widget.decoration.contentPadding!.vertical : tp.height;
+    double height = (widget.decoration.contentPadding != null)
+        ? tp.height + widget.decoration.contentPadding!.vertical
+        : tp.height;
 
-    _textSpanWidth = math.max(_width, widget.minWidth ?? 0);
+    _textSpanWidth = math.max(width, widget.minWidth ?? 0);
 
     if (maxLines == null) {
-      if (_height >= constraintHeight) {
+      if (height >= constraintHeight) {
         return false;
       } else {
         return true;
       }
     } else {
-      if (_width >= constraintWidth) {
+      if (width >= constraintWidth) {
         return false;
       } else {
         return true;
@@ -799,20 +839,40 @@ class _AutoSizeTextFieldState extends State<AutoSizeTextField> {
   }
 
   void _sanityCheck() {
-    assert(widget.key == null || widget.key != widget.textFieldKey, 'Key and textKey cannot be the same.');
+    assert(
+      widget.key == null || widget.key != widget.textFieldKey,
+      'Key and textKey cannot be the same.',
+    );
 
     if (widget.presetFontSizes == null) {
-      assert(widget.stepGranularity >= 0.1,
-          'StepGranularity has to be greater than or equal to 0.1. It is not a good idea to resize the font with a higher accuracy.');
-      assert(widget.minFontSize >= 0, 'MinFontSize has to be greater than or equal to 0.');
+      assert(
+        widget.stepGranularity >= 0.1,
+        'StepGranularity has to be greater than or equal to 0.1. It is not a good idea to resize the font with a higher accuracy.',
+      );
+      assert(
+        widget.minFontSize >= 0,
+        'MinFontSize has to be greater than or equal to 0.',
+      );
       assert(widget.maxFontSize > 0, 'MaxFontSize has to be greater than 0.');
-      assert(widget.minFontSize <= widget.maxFontSize, 'MinFontSize has to be smaller or equal than maxFontSize.');
-      assert(widget.minFontSize / widget.stepGranularity % 1 == 0, 'MinFontSize has to be multiples of stepGranularity.');
+      assert(
+        widget.minFontSize <= widget.maxFontSize,
+        'MinFontSize has to be smaller or equal than maxFontSize.',
+      );
+      assert(
+        widget.minFontSize / widget.stepGranularity % 1 == 0,
+        'MinFontSize has to be multiples of stepGranularity.',
+      );
       if (widget.maxFontSize != double.infinity) {
-        assert(widget.maxFontSize / widget.stepGranularity % 1 == 0, 'MaxFontSize has to be multiples of stepGranularity.');
+        assert(
+          widget.maxFontSize / widget.stepGranularity % 1 == 0,
+          'MaxFontSize has to be multiples of stepGranularity.',
+        );
       }
     } else {
-      assert(widget.presetFontSizes!.isNotEmpty, 'PresetFontSizes has to be nonempty.');
+      assert(
+        widget.presetFontSizes!.isNotEmpty,
+        'PresetFontSizes has to be nonempty.',
+      );
     }
   }
 }

@@ -9,15 +9,16 @@ const double _testScreenHeight = 64;
 const double _testScreenWidth = 357;
 
 void main() {
-  TextEditingController _controller = TextEditingController();
+  TextEditingController controller = TextEditingController();
 
   testWidgets('Only Text', (tester) async {
     await pump(
       tester: tester,
-      widget: Container(
-          height: _testScreenHeight,
-          width: _testScreenWidth,
-          child: AutoSizeTextField(controller: _controller)),
+      widget: SizedBox(
+        height: _testScreenHeight,
+        width: _testScreenWidth,
+        child: AutoSizeTextField(controller: controller),
+      ),
     );
   });
 }

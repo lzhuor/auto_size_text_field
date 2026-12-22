@@ -6,6 +6,8 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
@@ -19,15 +21,15 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+
 class MyHomePage extends StatefulWidget {
-  MyHomePage({Key? key, required this.title}) : super(key: key);
+  const MyHomePage({super.key, required this.title});
   final String title;
 
   @override
+  // ignore: library_private_types_in_public_api
   _MyHomePageState createState() => _MyHomePageState();
 }
-
-
 
 class _MyHomePageState extends State<MyHomePage> {
   late TextEditingController _textEditingControllerOne;
@@ -39,18 +41,14 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
-      ),
+      appBar: AppBar(title: Text(widget.title)),
       body: SingleChildScrollView(
         child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               SizedBox(height: 48),
-              Text(
-                'Fixed width (full width of parent\'s BoxConstraints)',
-              ),
+              Text('Fixed width (full width of parent\'s BoxConstraints)'),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: AutoSizeTextField(
@@ -59,12 +57,8 @@ class _MyHomePageState extends State<MyHomePage> {
                   style: TextStyle(fontSize: 64),
                 ),
               ),
-              SizedBox(
-                height: 48,
-              ),
-              Text(
-                'Auto adjusted width based on contents',
-              ),
+              SizedBox(height: 48),
+              Text('Auto adjusted width based on contents'),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: AutoSizeTextField(
@@ -108,16 +102,11 @@ class _MyHomePageState extends State<MyHomePage> {
                 ),
               ),
               SizedBox(height: 48),
-              Text(
-                'multi line text with input padding',
-              ),
+              Text('multi line text with input padding'),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24.0),
                 child: Container(
-                  constraints: BoxConstraints(
-                    maxHeight: 200,
-                    maxWidth: 300,
-                  ),
+                  constraints: BoxConstraints(maxHeight: 200, maxWidth: 300),
                   decoration: BoxDecoration(
                     border: Border.all(width: 2, color: Colors.amber),
                   ),
@@ -129,19 +118,20 @@ class _MyHomePageState extends State<MyHomePage> {
                     style: TextStyle(fontSize: 50),
                     textAlignVertical: TextAlignVertical.center,
                     decoration: InputDecoration(
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.all(20)
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: const EdgeInsets.all(20),
                     ),
                     keyboardType: TextInputType.multiline,
                   ),
                 ),
               ),
               TextButton(
-                  onPressed: () {
-                    _textEditingControllerFive.clear();
-                  },
-                  child: Text('clear'))
+                onPressed: () {
+                  _textEditingControllerFive.clear();
+                },
+                child: Text('clear'),
+              ),
             ],
           ),
         ),
