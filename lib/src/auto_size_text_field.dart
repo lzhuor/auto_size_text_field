@@ -116,20 +116,6 @@ class AutoSizeTextField extends StatefulWidget {
   /// widget directly to entirely override the [DefaultTextStyle].
   final int? maxLines;
 
-  /// An alternative semantics label for this text.
-  ///
-  /// If present, the semantics of this widget will contain this value instead
-  /// of the actual text. This will overwrite any of the semantics labels applied
-  /// directly to the [TextSpan]s.
-  ///
-  /// This is useful for replacing abbreviations or shorthands with the full
-  /// text value:
-  ///
-  /// ```dart
-  /// Text(r'$$', semanticsLabel: 'Double dollars')
-  /// ```
-  final String? semanticsLabel;
-
   /// Controls the text being edited.
   ///
   /// If null, this widget will create its own [TextEditingController].
@@ -432,70 +418,158 @@ class AutoSizeTextField extends StatefulWidget {
 
   final double? minWidth;
 
+  /// {@macro flutter.widgets.editableText.groupId}
+  final Object groupId;
+
+  /// {@macro flutter.widgets.editableText.undoController}
+  final UndoHistoryController? undoController;
+
+  /// {@macro flutter.widgets.editableText.statesController}
+  final WidgetStatesController? statesController;
+
+  /// {@macro flutter.widgets.editableText.obscuringCharacter}
+  final String obscuringCharacter;
+
+  /// {@macro flutter.widgets.editableText.onAppPrivateCommand}
+  final AppPrivateCommandCallback? onAppPrivateCommand;
+
+  /// {@macro flutter.widgets.editableText.ignorePointers}
+  final bool? ignorePointers;
+
+  /// {@macro flutter.widgets.editableText.cursorOpacityAnimates}
+  final bool? cursorOpacityAnimates;
+
+  /// {@macro flutter.widgets.editableText.cursorErrorColor}
+  final Color? cursorErrorColor;
+
+  /// {@macro flutter.widgets.editableText.selectAllOnFocus}
+  final bool? selectAllOnFocus;
+
+  /// {@macro flutter.widgets.editableText.onTapAlwaysCalled}
+  final bool onTapAlwaysCalled;
+
+  /// {@macro flutter.widgets.editableText.onTapUpOutside}
+  final TapRegionUpCallback? onTapUpOutside;
+
+  /// {@macro flutter.widgets.editableText.mouseCursor}
+  final MouseCursor? mouseCursor;
+
+  /// {@macro flutter.widgets.editableText.contentInsertionConfiguration}
+  final ContentInsertionConfiguration? contentInsertionConfiguration;
+
+  /// {@macro flutter.widgets.editableText.clipBehavior}
+  final Clip clipBehavior;
+
+  /// {@macro flutter.widgets.editableText.restorationId}
+  final String? restorationId;
+
+  /// {@macro flutter.widgets.editableText.stylusHandwritingEnabled}
+  final bool stylusHandwritingEnabled;
+
+  /// {@macro flutter.widgets.editableText.enableIMEPersonalizedLearning}
+  final bool enableIMEPersonalizedLearning;
+
+  /// {@macro flutter.widgets.editableText.enableInlinePrediction}
+  final bool? enableInlinePrediction;
+
+  /// {@macro flutter.widgets.editableText.canRequestFocus}
+  final bool canRequestFocus;
+
+  /// {@macro flutter.widgets.editableText.spellCheckConfiguration}
+  final SpellCheckConfiguration? spellCheckConfiguration;
+
+  /// {@macro flutter.widgets.editableText.magnifierConfiguration}
+  final TextMagnifierConfiguration? magnifierConfiguration;
+
+  /// {@macro flutter.widgets.editableText.hintLocales}
+  final List<Locale>? hintLocales;
+
   /// Creates a [AutoSizeTextField] widget.
   ///
   /// If the [style] argument is null, the text will use the style from the
   /// closest enclosing [DefaultTextStyle].
   const AutoSizeTextField({
     super.key,
-    this.fullwidth = true,
-    this.textFieldKey,
-    this.style,
-    this.strutStyle,
-    this.minFontSize = 12,
-    this.maxFontSize = double.infinity,
-    this.stepGranularity = 1,
-    this.presetFontSizes,
-    this.textAlign = TextAlign.start,
-    this.textDirection,
-    this.locale,
-    this.wrapWords = true,
-    this.overflowReplacement,
-    this.semanticsLabel,
+    this.groupId = EditableText,
     this.controller,
     this.focusNode,
+    this.undoController,
     this.decoration = const InputDecoration(),
     TextInputType? keyboardType,
     this.textInputAction,
     this.textCapitalization = TextCapitalization.none,
+    this.style,
+    this.strutStyle,
+    this.textAlign = TextAlign.start,
     this.textAlignVertical,
-    this.autofillHints,
+    this.textDirection,
+    this.readOnly = false,
+    this.showCursor,
     this.autofocus = false,
+    this.statesController,
+    this.obscuringCharacter = '•',
     this.obscureText = false,
     this.autocorrect = true,
     SmartDashesType? smartDashesType,
     SmartQuotesType? smartQuotesType,
     this.enableSuggestions = true,
     this.maxLines = 1,
+    this.minLines,
     this.expands = false,
-    this.readOnly = false,
-    this.contextMenuBuilder = _defaultContextMenuBuilder,
-    this.showCursor,
     this.maxLength,
     this.maxLengthEnforcement,
     this.onChanged,
     this.onEditingComplete,
     this.onSubmitted,
+    this.onAppPrivateCommand,
     this.inputFormatters,
     this.enabled,
-    this.cursorHeight,
+    this.ignorePointers,
     this.cursorWidth = 2.0,
+    this.cursorHeight,
     this.cursorRadius,
+    this.cursorOpacityAnimates,
     this.cursorColor,
+    this.cursorErrorColor,
     this.selectionHeightStyle = ui.BoxHeightStyle.tight,
     this.selectionWidthStyle = ui.BoxWidthStyle.tight,
     this.keyboardAppearance,
     this.scrollPadding = const EdgeInsets.all(20.0),
     this.dragStartBehavior = DragStartBehavior.start,
     this.enableInteractiveSelection = true,
-    this.onTap,
-    this.onTapOutside,
-    this.buildCounter,
-    this.scrollPhysics,
-    this.scrollController,
-    this.minLines,
-    this.minWidth,
+    this.selectAllOnFocus,
     this.selectionControls,
+    this.onTap,
+    this.onTapAlwaysCalled = false,
+    this.onTapOutside,
+    this.onTapUpOutside,
+    this.mouseCursor,
+    this.buildCounter,
+    this.scrollController,
+    this.scrollPhysics,
+    this.autofillHints,
+    this.contentInsertionConfiguration,
+    this.clipBehavior = Clip.hardEdge,
+    this.restorationId,
+    this.stylusHandwritingEnabled = EditableText.defaultStylusHandwritingEnabled,
+    this.enableIMEPersonalizedLearning = true,
+    this.enableInlinePrediction,
+    this.contextMenuBuilder = _defaultContextMenuBuilder,
+    this.canRequestFocus = true,
+    this.spellCheckConfiguration,
+    this.magnifierConfiguration,
+    this.hintLocales,
+    // AutoSizeTextField specific
+    this.fullwidth = true,
+    this.textFieldKey,
+    this.minFontSize = 12,
+    this.maxFontSize = double.infinity,
+    this.stepGranularity = 1,
+    this.presetFontSizes,
+    this.locale,
+    this.wrapWords = true,
+    this.overflowReplacement,
+    this.minWidth,
   }) : textSpan = null,
        smartDashesType =
            smartDashesType ??
@@ -639,7 +713,7 @@ class AutoSizeTextFieldState extends State<AutoSizeTextField> {
         keyboardType: widget.keyboardType,
         maxLength: widget.maxLength,
         maxLengthEnforcement: widget.maxLengthEnforcement,
-        maxLines: widget.maxLines,
+        maxLines: maxLines,
         minLines: widget.minLines,
         obscureText: widget.obscureText,
         onChanged: widget.onChanged,
@@ -664,6 +738,28 @@ class AutoSizeTextFieldState extends State<AutoSizeTextField> {
         textDirection: widget.textDirection,
         textInputAction: widget.textInputAction,
         selectionControls: widget.selectionControls,
+        groupId: widget.groupId,
+        undoController: widget.undoController,
+        statesController: widget.statesController,
+        obscuringCharacter: widget.obscuringCharacter,
+        onAppPrivateCommand: widget.onAppPrivateCommand,
+        ignorePointers: widget.ignorePointers,
+        cursorOpacityAnimates: widget.cursorOpacityAnimates,
+        cursorErrorColor: widget.cursorErrorColor,
+        selectAllOnFocus: widget.selectAllOnFocus,
+        onTapAlwaysCalled: widget.onTapAlwaysCalled,
+        onTapUpOutside: widget.onTapUpOutside,
+        mouseCursor: widget.mouseCursor,
+        contentInsertionConfiguration: widget.contentInsertionConfiguration,
+        clipBehavior: widget.clipBehavior,
+        restorationId: widget.restorationId,
+        stylusHandwritingEnabled: widget.stylusHandwritingEnabled,
+        enableIMEPersonalizedLearning: widget.enableIMEPersonalizedLearning,
+        enableInlinePrediction: widget.enableInlinePrediction,
+        canRequestFocus: widget.canRequestFocus,
+        spellCheckConfiguration: widget.spellCheckConfiguration,
+        magnifierConfiguration: widget.magnifierConfiguration,
+        hintLocales: widget.hintLocales,
       ),
     );
   }
