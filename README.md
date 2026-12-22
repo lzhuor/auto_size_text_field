@@ -1,13 +1,14 @@
 # Auto Size TextField
-[![Version](https://img.shields.io/badge/pub-v2.3.0-blue)](https://pub.dev/packages/auto_size_text_field)
+[![Version](https://img.shields.io/pub/v/auto_size_text_field)](https://pub.dev/packages/auto_size_text_field)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/lzhuor/auto_size_text_field)
-![GitHub license](https://img.shields.io/github/license/lzhuor/auto_size_text_field)
+[![License](https://img.shields.io/github/license/lzhuor/auto_size_text_field)](LICENSE)
 
 ✍️ Flutter TextField widget that automatically resizes text field to fit perfectly within its bounds.
 
 ![](https://github.com/lzhuor/auto_size_text_field/raw/master/.github/img/basic_example.gif)
 
 ### **📢 Announcement**: 
+* ***🚒 BREAKING*** `v3.0.0`: Migrated from `package:flutter/material.dart` to `package:material_ui/material_ui.dart`. Also removed the deprecated `toolbarOptions` (`ToolbarOptions`) in favor of `contextMenuBuilder` on `AutoSizeTextFormField`, and removed the unused `semanticsLabel` parameter. Both `AutoSizeTextField` and `AutoSizeTextFormField` now expose all remaining `TextField` / `TextFormField` parameters and align their constructor parameter order with Flutter. Also fixed `initialValue` handling, auto-sizing with an internal controller, and `maxLines` forwarding. See [CHANGELOG.md](CHANGELOG.md) for details.
 * ***🚒 ️️IMPORTANT*** `v2.0.0` and above is for Flutter v3. For Flutter v2 and below, please continue to use `v1.0.1`
 * ***🚒 BREAKING*** `v2.2.0` Flutter v3.3 support: deprecated [ToolbarOptions](https://api.flutter.dev/flutter/widgets/ToolbarOptions-class.html) `toolbarOptions` and added support of its replacement [ContextMenuBuilder](https://api.flutter.dev/flutter/material/TextField/contextMenuBuilder.html). 
 Use `2.1.1` instead if your `AutoSizeTextField` is still dependent on `toolbarOptions`.
@@ -18,11 +19,11 @@ Use `2.1.1` instead if your `AutoSizeTextField` is still dependent on `toolbarOp
 
 ## TODO
 - [x] Update README.md to show examples of more use cases
-- [x] Update the example to support Flutter v3
 
 ## Contents
 
 - [Usage](#usage)
+  - [AutoSizeTextFormField](#autosizetextformfield)
   - [maxLines](#maxlines)
   - [minFontSize & maxFontSize](#minfontsize--maxfontsize)
   - [stepGranularity](#stepgranularity)
@@ -47,6 +48,22 @@ AutoSizeTextField(
 )
 ```
 **Note:** `AutoSizeTextField` needs bounded constraints to resize the text. More info [here](#troubleshooting).
+
+### AutoSizeTextFormField
+
+`AutoSizeTextFormField` behaves like a `TextFormField` with the same auto-sizing rules, so it can be used directly inside a `Form` with `validator`, `initialValue`, `onSaved`, and `autovalidateMode`:
+
+```dart
+AutoSizeTextFormField(
+  initialValue: 'Hello',
+  style: TextStyle(fontSize: 20),
+  maxLines: 2,
+  validator: (value) =>
+      (value == null || value.isEmpty) ? 'Please enter some text' : null,
+)
+```
+
+When no `controller` is provided, `initialValue` is used to initialize the internal controller and is visible to `FormState.validate()`. Providing both `controller` and `initialValue` is not allowed.
 
 ### fullwidth (default value: `true`)
 The `fullwidth` parameter extends the width of `TextField` to its parent's `BoxContraints` to occupy full width. 
@@ -140,7 +157,7 @@ AutoSizeTextField(
 | Parameter | Description |
 |---|---|
 | `key`* | Controls how one widget replaces another widget in the tree. |
-| `textKey` | Sets the key for the resulting `Text` widget |
+| `textFieldKey` | Sets the key for the resulting `TextField` / `TextFormField` widget |
 | `style`* | If non-null, the style to use for this text |
 | `fullwidth` | Default: `true`, It extends the width of `TextField` to its parent's `BoxContraints` to occupy full width. Set to `false` to let the width `TextField` determined by the width of the text.  |
 | `minFontSize` | The **minimum** text size constraint to be used when auto-sizing text. <br>*Is being ignored if `presetFontSizes` is set.*  |
@@ -154,7 +171,8 @@ AutoSizeTextField(
 | `minWidth` | An optional min width for input field. Only set it when fullwidth = false |
 
 - Parameters marked with \* behave exactly the same as in `TextField`. 
-- The unlisted parameters behave exactly the same as `TextField`. 
+- The unlisted parameters behave exactly the same as `TextField` (or `TextFormField` for `AutoSizeTextFormField`), including all constructor parameters of the underlying widget. 
+- `AutoSizeTextFormField` additionally supports `FormField` parameters such as `initialValue`, `validator`, `onSaved`, `autovalidateMode`, `onFieldSubmitted`, `forceErrorText`, and `errorBuilder`. 
 
 
 ## Performance
@@ -206,24 +224,5 @@ Row(
 `AutoSizeTextField` does not resize text below the `minFontSize` which defaults to 12.:
 
 ## MIT License
-```
-Copyright (c) 2020 Zhuoran LI
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the 'Software'), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
+See [LICENSE](LICENSE) for details.

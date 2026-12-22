@@ -1,4 +1,4 @@
-part of auto_size_text_field;
+part of '../auto_size_text_field.dart';
 
 /// Flutter widget that automatically resizes text field to fit perfectly within its bounds.
 ///
@@ -138,20 +138,6 @@ class AutoSizeTextFormField extends StatefulWidget {
   /// widget directly to entirely override the [DefaultTextStyle].
   final int? maxLines;
 
-  /// An alternative semantics label for this text.
-  ///
-  /// If present, the semantics of this widget will contain this value instead
-  /// of the actual text. This will overwrite any of the semantics labels applied
-  /// directly to the [TextSpan]s.
-  ///
-  /// This is useful for replacing abbreviations or shorthands with the full
-  /// text value:
-  ///
-  /// ```dart
-  /// Text(r'$$', semanticsLabel: 'Double dollars')
-  /// ```
-  final String? semanticsLabel;
-
   /// Controls the text being edited.
   ///
   /// If null, this widget will create its own [TextEditingController].
@@ -255,12 +241,23 @@ class AutoSizeTextFormField extends StatefulWidget {
   /// {@macro flutter.widgets.editableText.readOnly}
   final bool readOnly;
 
-  /// Configuration of toolbar options.
+  /// {@macro flutter.widgets.EditableText.contextMenuBuilder}
   ///
-  /// If not set, select all and paste will default to be enabled. Copy and cut
-  /// will be disabled if [obscureText] is true. If [readOnly] is true,
-  /// paste and cut will be disabled regardless.
-  final ToolbarOptions toolbarOptions;
+  /// If not provided, will build a default menu based on the platform.
+  ///
+  /// See also:
+  ///
+  ///  * [AdaptiveTextSelectionToolbar], which is built by default.
+  final EditableTextContextMenuBuilder? contextMenuBuilder;
+
+  static Widget _defaultContextMenuBuilder(
+    BuildContext context,
+    EditableTextState editableTextState,
+  ) {
+    return AdaptiveTextSelectionToolbar.editableText(
+      editableTextState: editableTextState,
+    );
+  }
 
   /// {@macro flutter.widgets.editableText.showCursor}
   final bool? showCursor;
@@ -328,6 +325,9 @@ class AutoSizeTextFormField extends StatefulWidget {
 
   /// {@macro flutter.widgets.editableText.cursorWidth}
   final double cursorWidth;
+
+  /// {@macro flutter.widgets.editableText.cursorHeight}
+  final double? cursorHeight;
 
   /// {@macro flutter.widgets.editableText.cursorRadius}
   final Radius? cursorRadius;
@@ -418,97 +418,204 @@ class AutoSizeTextFormField extends StatefulWidget {
 
   final double? minWidth;
 
+  /// {@macro flutter.widgets.editableText.groupId}
+  final Object groupId;
+
+  /// {@macro flutter.widgets.editableText.undoController}
+  final UndoHistoryController? undoController;
+
+  /// {@macro flutter.widgets.editableText.statesController}
+  final WidgetStatesController? statesController;
+
+  /// {@macro flutter.widgets.editableText.obscuringCharacter}
+  final String obscuringCharacter;
+
+  /// {@macro flutter.widgets.editableText.onAppPrivateCommand}
+  final AppPrivateCommandCallback? onAppPrivateCommand;
+
+  /// {@macro flutter.widgets.editableText.ignorePointers}
+  final bool? ignorePointers;
+
+  /// {@macro flutter.widgets.editableText.cursorOpacityAnimates}
+  final bool? cursorOpacityAnimates;
+
+  /// {@macro flutter.widgets.editableText.cursorErrorColor}
+  final Color? cursorErrorColor;
+
+  /// {@macro flutter.widgets.editableText.selectAllOnFocus}
+  final bool? selectAllOnFocus;
+
+  /// {@macro flutter.widgets.editableText.onTapAlwaysCalled}
+  final bool onTapAlwaysCalled;
+
+  /// {@macro flutter.widgets.editableText.onTapUpOutside}
+  final TapRegionUpCallback? onTapUpOutside;
+
+  /// {@macro flutter.widgets.editableText.mouseCursor}
+  final MouseCursor? mouseCursor;
+
+  /// {@macro flutter.widgets.editableText.contentInsertionConfiguration}
+  final ContentInsertionConfiguration? contentInsertionConfiguration;
+
+  /// {@macro flutter.widgets.editableText.clipBehavior}
+  final Clip clipBehavior;
+
+  /// {@macro flutter.widgets.editableText.restorationId}
+  final String? restorationId;
+
+  /// {@macro flutter.widgets.editableText.stylusHandwritingEnabled}
+  final bool stylusHandwritingEnabled;
+
+  /// {@macro flutter.widgets.editableText.enableIMEPersonalizedLearning}
+  final bool enableIMEPersonalizedLearning;
+
+  /// {@macro flutter.widgets.editableText.enableInlinePrediction}
+  final bool? enableInlinePrediction;
+
+  /// {@macro flutter.widgets.editableText.canRequestFocus}
+  final bool canRequestFocus;
+
+  /// {@macro flutter.widgets.editableText.spellCheckConfiguration}
+  final SpellCheckConfiguration? spellCheckConfiguration;
+
+  /// {@macro flutter.widgets.editableText.magnifierConfiguration}
+  final TextMagnifierConfiguration? magnifierConfiguration;
+
+  /// {@macro flutter.widgets.editableText.hintLocales}
+  final List<Locale>? hintLocales;
+
+  /// {@macro flutter.widgets.FormField.forceErrorText}
+  final String? forceErrorText;
+
+  /// {@macro flutter.widgets.FormField.errorBuilder}
+  final FormFieldErrorBuilder? errorBuilder;
+
+  /// {@macro flutter.widgets.editableText.selectionHeightStyle}
+  final ui.BoxHeightStyle? selectionHeightStyle;
+
+  /// {@macro flutter.widgets.editableText.selectionWidthStyle}
+  final ui.BoxWidthStyle? selectionWidthStyle;
+
+  /// {@macro flutter.widgets.scrollable.dragStartBehavior}
+  final DragStartBehavior dragStartBehavior;
+
   /// Creates a [AutoSizeTextFormField] widget.
   ///
   /// If the [style] argument is null, the text will use the style from the
   /// closest enclosing [DefaultTextStyle].
   const AutoSizeTextFormField({
-    Key? key,
-    this.autovalidateMode,
-    this.initialValue,
-    this.validator,
-    this.onFieldSubmitted,
-    this.onSaved,
-    this.fullwidth = true,
-    this.textFieldKey,
-    this.style,
-    this.strutStyle,
-    this.minFontSize = 12,
-    this.maxFontSize = double.infinity,
-    this.stepGranularity = 1,
-    this.presetFontSizes,
-    this.textAlign = TextAlign.start,
-    this.textDirection,
-    this.locale,
-    this.wrapWords = true,
-    this.overflowReplacement,
-    this.semanticsLabel,
+    super.key,
+    this.groupId = EditableText,
     this.controller,
+    this.initialValue,
     this.focusNode,
+    this.forceErrorText,
     this.decoration = const InputDecoration(),
     TextInputType? keyboardType,
-    this.textInputAction,
     this.textCapitalization = TextCapitalization.none,
+    this.textInputAction,
+    this.style,
+    this.strutStyle,
+    this.textDirection,
+    this.textAlign = TextAlign.start,
     this.textAlignVertical,
-    this.autofillHints,
     this.autofocus = false,
+    this.readOnly = false,
+    this.showCursor,
+    this.obscuringCharacter = '•',
     this.obscureText = false,
     this.autocorrect = true,
     SmartDashesType? smartDashesType,
     SmartQuotesType? smartQuotesType,
     this.enableSuggestions = true,
-    this.maxLines = 1,
-    this.expands = false,
-    this.readOnly = false,
-    ToolbarOptions? toolbarOptions,
-    this.showCursor,
-    this.maxLength,
     this.maxLengthEnforcement,
+    this.maxLines = 1,
+    this.minLines,
+    this.expands = false,
+    this.maxLength,
     this.onChanged,
+    this.onTap,
+    this.onTapAlwaysCalled = false,
+    this.onTapOutside,
+    this.onTapUpOutside,
     this.onEditingComplete,
+    this.onFieldSubmitted,
+    this.onSaved,
+    this.validator,
+    this.errorBuilder,
     this.inputFormatters,
     this.enabled,
+    this.ignorePointers,
     this.cursorWidth = 2.0,
+    this.cursorHeight,
     this.cursorRadius,
     this.cursorColor,
+    this.cursorErrorColor,
     this.keyboardAppearance,
     this.scrollPadding = const EdgeInsets.all(20.0),
     this.enableInteractiveSelection = true,
-    this.onTap,
-    this.onTapOutside,
+    this.selectAllOnFocus,
+    this.selectionControls,
     this.buildCounter,
     this.scrollPhysics,
+    this.autofillHints,
+    this.autovalidateMode,
     this.scrollController,
-    this.minLines,
+    this.restorationId,
+    this.enableIMEPersonalizedLearning = true,
+    this.enableInlinePrediction,
+    this.mouseCursor,
+    this.contextMenuBuilder = _defaultContextMenuBuilder,
+    this.spellCheckConfiguration,
+    this.magnifierConfiguration,
+    this.undoController,
+    this.onAppPrivateCommand,
+    this.cursorOpacityAnimates,
+    this.selectionHeightStyle,
+    this.selectionWidthStyle,
+    this.dragStartBehavior = DragStartBehavior.start,
+    this.contentInsertionConfiguration,
+    this.statesController,
+    this.clipBehavior = Clip.hardEdge,
+    this.stylusHandwritingEnabled = EditableText.defaultStylusHandwritingEnabled,
+    this.canRequestFocus = true,
+    this.hintLocales,
+    // AutoSizeTextFormField specific
+    this.fullwidth = true,
+    this.textFieldKey,
+    this.minFontSize = 12,
+    this.maxFontSize = double.infinity,
+    this.stepGranularity = 1,
+    this.presetFontSizes,
+    this.locale,
+    this.wrapWords = true,
+    this.overflowReplacement,
     this.minWidth,
-    this.selectionControls,
-  })  : textSpan = null,
-        smartDashesType = smartDashesType ??
-            (obscureText ? SmartDashesType.disabled : SmartDashesType.enabled),
-        smartQuotesType = smartQuotesType ??
-            (obscureText ? SmartQuotesType.disabled : SmartQuotesType.enabled),
-        assert(minLines == null || minLines > 0),
-        assert((minWidth == null && fullwidth == true) || fullwidth == false),
-        assert(!obscureText || maxLines == 1,
-            'Obscured fields cannot be multiline.'),
-        assert(maxLength == null ||
-            maxLength == TextField.noMaxLength ||
-            maxLength > 0),
-        keyboardType = keyboardType ??
-            (maxLines == 1 ? TextInputType.text : TextInputType.multiline),
-        toolbarOptions = toolbarOptions ??
-            (obscureText
-                ? const ToolbarOptions(
-                    selectAll: true,
-                    paste: true,
-                  )
-                : const ToolbarOptions(
-                    copy: true,
-                    cut: true,
-                    selectAll: true,
-                    paste: true,
-                  )),
-        super(key: key);
+  }) : textSpan = null,
+       assert(
+         initialValue == null || controller == null,
+         'Cannot provide both initialValue and controller.',
+       ),
+       smartDashesType =
+           smartDashesType ??
+           (obscureText ? SmartDashesType.disabled : SmartDashesType.enabled),
+       smartQuotesType =
+           smartQuotesType ??
+           (obscureText ? SmartQuotesType.disabled : SmartQuotesType.enabled),
+       assert(minLines == null || minLines > 0),
+       assert((minWidth == null && fullwidth == true) || fullwidth == false),
+       assert(
+         !obscureText || maxLines == 1,
+         'Obscured fields cannot be multiline.',
+       ),
+       assert(
+         maxLength == null ||
+             maxLength == TextField.noMaxLength ||
+             maxLength > 0,
+       ),
+       keyboardType =
+           keyboardType ??
+           (maxLines == 1 ? TextInputType.text : TextInputType.multiline);
 
   /// The text to display.
   ///
@@ -519,44 +626,51 @@ class AutoSizeTextFormField extends StatefulWidget {
   bool get selectionEnabled => enableInteractiveSelection;
 
   @override
-  _AutoSizeTextFormFieldState createState() => _AutoSizeTextFormFieldState();
+  AutoSizeTextFormFieldState createState() => AutoSizeTextFormFieldState();
 }
 
-class _AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
+class AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
   late double _textSpanWidth;
   TextEditingController? _internalController;
 
-  TextEditingController get _effectiveController => widget.controller ?? _internalController!;
+  TextEditingController get _effectiveController =>
+      widget.controller ?? _internalController!;
+
+  String get _effectiveText =>
+      widget.controller?.text ?? _internalController?.text ?? '';
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, size) {
-      var defaultTextStyle = DefaultTextStyle.of(context);
+    return LayoutBuilder(
+      builder: (context, size) {
+        var defaultTextStyle = DefaultTextStyle.of(context);
 
-      var style = widget.style;
-      if (widget.style == null || widget.style!.inherit) {
-        style = defaultTextStyle.style.merge(widget.style);
-      }
-      if (style!.fontSize == null) {
-        style =
-            style.copyWith(fontSize: AutoSizeTextFormField._defaultFontSize);
-      }
+        var style = widget.style;
+        if (widget.style == null || widget.style!.inherit) {
+          style = defaultTextStyle.style.merge(widget.style);
+        }
+        if (style!.fontSize == null) {
+          style = style.copyWith(
+            fontSize: AutoSizeTextFormField._defaultFontSize,
+          );
+        }
 
-      var maxLines = widget.maxLines ?? defaultTextStyle.maxLines;
-      _sanityCheck();
+        var maxLines = widget.maxLines ?? defaultTextStyle.maxLines;
+        _sanityCheck();
 
-      var result = _calculateFontSize(size, style, maxLines);
-      var fontSize = result[0] as double;
-      var textFits = result[1] as bool;
+        var result = _calculateFontSize(size, style, maxLines);
+        var fontSize = result[0] as double;
+        var textFits = result[1] as bool;
 
-      Widget textField;
-      textField = _buildTextField(fontSize, style, maxLines);
-      if (widget.overflowReplacement != null && !textFits) {
-        return widget.overflowReplacement!;
-      } else {
-        return textField;
-      }
-    });
+        Widget textField;
+        textField = _buildTextField(fontSize, style, maxLines);
+        if (widget.overflowReplacement != null && !textFits) {
+          return widget.overflowReplacement!;
+        } else {
+          return textField;
+        }
+      },
+    );
   }
 
   @override
@@ -564,7 +678,7 @@ class _AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
     super.initState();
 
     if (widget.controller == null) {
-      _internalController = TextEditingController();
+      _internalController = TextEditingController(text: widget.initialValue);
     }
     _effectiveController.addListener(_onTextChanged);
   }
@@ -579,7 +693,7 @@ class _AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
       _internalController = null;
 
       if (widget.controller == null) {
-        _internalController = TextEditingController();
+        _internalController = TextEditingController(text: widget.initialValue);
       }
       _effectiveController.addListener(_onTextChanged);
     }
@@ -598,11 +712,10 @@ class _AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
   }
 
   Widget _buildTextField(double fontSize, TextStyle style, int? maxLines) {
-    return Container(
+    return SizedBox(
       width: widget.fullwidth
           ? double.infinity
-          : math.max(fontSize,
-              _textSpanWidth * MediaQuery.of(context).textScaleFactor),
+          : math.max(fontSize, _textSpanWidth),
       child: TextFormField(
         key: widget.textFieldKey,
         autovalidateMode: widget.autovalidateMode,
@@ -612,6 +725,7 @@ class _AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
         buildCounter: widget.buildCounter,
         controller: _effectiveController,
         cursorColor: widget.cursorColor,
+        cursorHeight: widget.cursorHeight,
         cursorRadius: widget.cursorRadius,
         cursorWidth: widget.cursorWidth,
         decoration: widget.decoration,
@@ -620,13 +734,12 @@ class _AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
         enableSuggestions: widget.enableSuggestions,
         expands: widget.expands,
         focusNode: widget.focusNode,
-        initialValue: widget.initialValue,
         inputFormatters: widget.inputFormatters,
         keyboardAppearance: widget.keyboardAppearance,
         keyboardType: widget.keyboardType,
         maxLength: widget.maxLength,
         maxLengthEnforcement: widget.maxLengthEnforcement,
-        maxLines: widget.maxLines,
+        maxLines: maxLines,
         minLines: widget.minLines,
         obscureText: widget.obscureText,
         onFieldSubmitted: widget.onFieldSubmitted,
@@ -649,18 +762,48 @@ class _AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
         textCapitalization: widget.textCapitalization,
         textDirection: widget.textDirection,
         textInputAction: widget.textInputAction,
-        toolbarOptions: widget.toolbarOptions,
+        contextMenuBuilder: widget.contextMenuBuilder,
         validator: widget.validator,
         selectionControls: widget.selectionControls,
+        groupId: widget.groupId,
+        undoController: widget.undoController,
+        statesController: widget.statesController,
+        obscuringCharacter: widget.obscuringCharacter,
+        onAppPrivateCommand: widget.onAppPrivateCommand,
+        ignorePointers: widget.ignorePointers,
+        cursorOpacityAnimates: widget.cursorOpacityAnimates,
+        cursorErrorColor: widget.cursorErrorColor,
+        selectAllOnFocus: widget.selectAllOnFocus,
+        onTapAlwaysCalled: widget.onTapAlwaysCalled,
+        onTapUpOutside: widget.onTapUpOutside,
+        mouseCursor: widget.mouseCursor,
+        contentInsertionConfiguration: widget.contentInsertionConfiguration,
+        clipBehavior: widget.clipBehavior,
+        restorationId: widget.restorationId,
+        stylusHandwritingEnabled: widget.stylusHandwritingEnabled,
+        enableIMEPersonalizedLearning: widget.enableIMEPersonalizedLearning,
+        enableInlinePrediction: widget.enableInlinePrediction,
+        canRequestFocus: widget.canRequestFocus,
+        spellCheckConfiguration: widget.spellCheckConfiguration,
+        magnifierConfiguration: widget.magnifierConfiguration,
+        hintLocales: widget.hintLocales,
+        forceErrorText: widget.forceErrorText,
+        errorBuilder: widget.errorBuilder,
+        selectionHeightStyle: widget.selectionHeightStyle,
+        selectionWidthStyle: widget.selectionWidthStyle,
+        dragStartBehavior: widget.dragStartBehavior,
       ),
     );
   }
 
   List _calculateFontSize(
-      BoxConstraints size, TextStyle? style, int? maxLines) {
+    BoxConstraints size,
+    TextStyle? style,
+    int? maxLines,
+  ) {
     var span = TextSpan(
       style: widget.textSpan?.style ?? style,
-      text: widget.textSpan?.text ?? widget.data,
+      text: widget.textSpan?.text ?? _effectiveText,
       children: widget.textSpan?.children,
       recognizer: widget.textSpan?.recognizer,
     );
@@ -672,8 +815,10 @@ class _AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
 
     var presetFontSizes = widget.presetFontSizes?.reversed.toList();
     if (presetFontSizes == null) {
-      num defaultFontSize =
-          style!.fontSize!.clamp(widget.minFontSize, widget.maxFontSize);
+      num defaultFontSize = style!.fontSize!.clamp(
+        widget.minFontSize,
+        widget.maxFontSize,
+      );
       var defaultScale = defaultFontSize * userScale / style.fontSize!;
       if (_checkTextFits(span, defaultScale, maxLines, size)) {
         return [defaultFontSize * userScale, true];
@@ -720,7 +865,11 @@ class _AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
   }
 
   bool _checkTextFits(
-      TextSpan text, double scale, int? maxLines, BoxConstraints constraints) {
+    TextSpan text,
+    double scale,
+    int? maxLines,
+    BoxConstraints constraints,
+  ) {
     double constraintWidth = constraints.maxWidth;
     double constraintHeight = constraints.maxHeight;
     if (widget.decoration.contentPadding != null) {
@@ -732,16 +881,15 @@ class _AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
       List<String?> words = text.toPlainText().split(RegExp('\\s+'));
 
       // Adds prefix and suffix text
-      if (widget.decoration.prefixText != null)
+      if (widget.decoration.prefixText != null) {
         words.add(widget.decoration.prefixText);
-      if (widget.decoration.suffixText != null)
+      }
+      if (widget.decoration.suffixText != null) {
         words.add(widget.decoration.suffixText);
+      }
 
       var wordWrapTp = TextPainter(
-        text: TextSpan(
-          style: text.style,
-          text: words.join('\n'),
-        ),
+        text: TextSpan(style: text.style, text: words.join('\n')),
         textAlign: widget.textAlign,
         textDirection: widget.textDirection ?? TextDirection.ltr,
         textScaler: TextScaler.linear(scale),
@@ -751,10 +899,10 @@ class _AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
       );
 
       wordWrapTp.layout(maxWidth: constraintWidth);
-      double _width = (widget.decoration.contentPadding != null)
+      double width = (widget.decoration.contentPadding != null)
           ? wordWrapTp.width + widget.decoration.contentPadding!.horizontal
           : wordWrapTp.width;
-      _textSpanWidth = math.max(_width, widget.minWidth ?? 0);
+      _textSpanWidth = math.max(width, widget.minWidth ?? 0);
 
       if (wordWrapTp.didExceedMaxLines ||
           wordWrapTp.width > constraints.maxWidth) {
@@ -764,12 +912,13 @@ class _AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
 
     String word = text.toPlainText();
 
-    if (word.length > 0) {
+    if (word.isNotEmpty) {
       // replace all \n with 'space with \n' to prevent dropping last character to new line
       var textContents = text.text ?? '';
       word = textContents.replaceAll('\n', ' \n');
       // \n is 10, <space> is 32
-      if (textContents.codeUnitAt(textContents.length - 1) != 10 &&
+      if (textContents.isNotEmpty &&
+          textContents.codeUnitAt(textContents.length - 1) != 10 &&
           textContents.codeUnitAt(textContents.length - 1) != 32) {
         word += ' ';
       }
@@ -796,24 +945,24 @@ class _AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
     );
 
     tp.layout(maxWidth: constraintWidth);
-    double _width = (widget.decoration.contentPadding != null)
+    double width = (widget.decoration.contentPadding != null)
         ? tp.width + widget.decoration.contentPadding!.horizontal
         : tp.width;
 
-    double _height = (widget.decoration.contentPadding != null)
+    double height = (widget.decoration.contentPadding != null)
         ? tp.height + widget.decoration.contentPadding!.vertical
         : tp.height;
 
-    _textSpanWidth = math.max(_width, widget.minWidth ?? 0);
+    _textSpanWidth = math.max(width, widget.minWidth ?? 0);
 
     if (maxLines == null) {
-      if (_height >= constraintHeight) {
+      if (height >= constraintHeight) {
         return false;
       } else {
         return true;
       }
     } else {
-      if (_width >= constraintWidth) {
+      if (width >= constraintWidth) {
         return false;
       } else {
         return true;
@@ -822,26 +971,40 @@ class _AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
   }
 
   void _sanityCheck() {
-    assert(widget.key == null || widget.key != widget.textFieldKey,
-        'Key and textKey cannot be the same.');
+    assert(
+      widget.key == null || widget.key != widget.textFieldKey,
+      'Key and textKey cannot be the same.',
+    );
 
     if (widget.presetFontSizes == null) {
-      assert(widget.stepGranularity >= 0.1,
-          'StepGranularity has to be greater than or equal to 0.1. It is not a good idea to resize the font with a higher accuracy.');
-      assert(widget.minFontSize >= 0,
-          'MinFontSize has to be greater than or equal to 0.');
+      assert(
+        widget.stepGranularity >= 0.1,
+        'StepGranularity has to be greater than or equal to 0.1. It is not a good idea to resize the font with a higher accuracy.',
+      );
+      assert(
+        widget.minFontSize >= 0,
+        'MinFontSize has to be greater than or equal to 0.',
+      );
       assert(widget.maxFontSize > 0, 'MaxFontSize has to be greater than 0.');
-      assert(widget.minFontSize <= widget.maxFontSize,
-          'MinFontSize has to be smaller or equal than maxFontSize.');
-      assert(widget.minFontSize / widget.stepGranularity % 1 == 0,
-          'MinFontSize has to be multiples of stepGranularity.');
+      assert(
+        widget.minFontSize <= widget.maxFontSize,
+        'MinFontSize has to be smaller or equal than maxFontSize.',
+      );
+      assert(
+        widget.minFontSize / widget.stepGranularity % 1 == 0,
+        'MinFontSize has to be multiples of stepGranularity.',
+      );
       if (widget.maxFontSize != double.infinity) {
-        assert(widget.maxFontSize / widget.stepGranularity % 1 == 0,
-            'MaxFontSize has to be multiples of stepGranularity.');
+        assert(
+          widget.maxFontSize / widget.stepGranularity % 1 == 0,
+          'MaxFontSize has to be multiples of stepGranularity.',
+        );
       }
     } else {
-      assert(widget.presetFontSizes!.isNotEmpty,
-          'PresetFontSizes has to be nonempty.');
+      assert(
+        widget.presetFontSizes!.isNotEmpty,
+        'PresetFontSizes has to be nonempty.',
+      );
     }
   }
 }
