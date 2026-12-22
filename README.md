@@ -8,7 +8,7 @@
 ![](https://github.com/lzhuor/auto_size_text_field/raw/master/.github/img/basic_example.gif)
 
 ### **📢 Announcement**: 
-* ***🚒 BREAKING*** `v3.0.0`: Migrated from `package:flutter/material.dart` to `package:material_ui/material_ui.dart` (`material_ui: ^1.14.0`). Also removed the deprecated `toolbarOptions` (`ToolbarOptions`) in favor of `contextMenuBuilder` on `AutoSizeTextFormField`, and removed the unused `semanticsLabel` parameter. Both `AutoSizeTextField` and `AutoSizeTextFormField` now expose all remaining `TextField` / `TextFormField` parameters and align their constructor parameter order with Flutter. Also fixed `initialValue` handling, auto-sizing with an internal controller, and `maxLines` forwarding. See [CHANGELOG.md](CHANGELOG.md) for details.
+* ***🚒 BREAKING*** `v3.0.0`: Migrated from `package:flutter/material.dart` to `package:material_ui/material_ui.dart`. Also removed the deprecated `toolbarOptions` (`ToolbarOptions`) in favor of `contextMenuBuilder` on `AutoSizeTextFormField`, and removed the unused `semanticsLabel` parameter. Both `AutoSizeTextField` and `AutoSizeTextFormField` now expose all remaining `TextField` / `TextFormField` parameters and align their constructor parameter order with Flutter. Also fixed `initialValue` handling, auto-sizing with an internal controller, and `maxLines` forwarding. See [CHANGELOG.md](CHANGELOG.md) for details.
 * ***🚒 ️️IMPORTANT*** `v2.0.0` and above is for Flutter v3. For Flutter v2 and below, please continue to use `v1.0.1`
 * ***🚒 BREAKING*** `v2.2.0` Flutter v3.3 support: deprecated [ToolbarOptions](https://api.flutter.dev/flutter/widgets/ToolbarOptions-class.html) `toolbarOptions` and added support of its replacement [ContextMenuBuilder](https://api.flutter.dev/flutter/material/TextField/contextMenuBuilder.html). 
 Use `2.1.1` instead if your `AutoSizeTextField` is still dependent on `toolbarOptions`.
@@ -19,7 +19,6 @@ Use `2.1.1` instead if your `AutoSizeTextField` is still dependent on `toolbarOp
 
 ## TODO
 - [x] Update README.md to show examples of more use cases
-- [x] Update the example to support Flutter v3
 
 ## Contents
 

@@ -1,5 +1,5 @@
 ## [3.0.0]
-* **Breaking**: Migrated from `package:flutter/material.dart` to `package:material_ui/material_ui.dart` (added `material_ui: ^1.14.0` dependency). Widget types and public APIs now come from `material_ui`, so consumers should use the matching `material_ui` types (e.g. `InputDecoration`, `TextStyle`, `BuildContext`) when interacting with `AutoSizeTextField` and `AutoSizeTextFormField`.
+* **Breaking**: Migrated from `package:flutter/material.dart` to `package:material_ui/material_ui.dart` (added `material_ui` dependency). Widget types and public APIs now come from `material_ui`, so consumers should use the matching `material_ui` types (e.g. `InputDecoration`, `TextStyle`, `BuildContext`) when interacting with `AutoSizeTextField` and `AutoSizeTextFormField`.
 * **Breaking**: Replaced deprecated `toolbarOptions` (`ToolbarOptions`) with `contextMenuBuilder` in `AutoSizeTextFormField`, matching `AutoSizeTextField` and Flutter `TextField`/`TextFormField`.
 * **Breaking**: Removed the unused `semanticsLabel` parameter — it was never forwarded to the underlying field nor used in font-size calculation.
 * Completed the `textScaleFactor` → `textScaler` migration by removing the remaining `MediaQuery.of(context).textScaleFactor` usage in `AutoSizeTextFormField`.
