@@ -494,6 +494,10 @@ class AutoSizeTextFormField extends StatefulWidget {
     this.minWidth,
     this.selectionControls,
   }) : textSpan = null,
+       assert(
+         initialValue == null || controller == null,
+         'Cannot provide both initialValue and controller.',
+       ),
        smartDashesType =
            smartDashesType ??
            (obscureText ? SmartDashesType.disabled : SmartDashesType.enabled),
@@ -534,6 +538,9 @@ class AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
   TextEditingController get _effectiveController =>
       widget.controller ?? _internalController!;
 
+  String get _effectiveText =>
+      widget.controller?.text ?? _internalController?.text ?? '';
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -573,7 +580,7 @@ class AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
     super.initState();
 
     if (widget.controller == null) {
-      _internalController = TextEditingController();
+      _internalController = TextEditingController(text: widget.initialValue);
     }
     _effectiveController.addListener(_onTextChanged);
   }
@@ -588,7 +595,7 @@ class AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
       _internalController = null;
 
       if (widget.controller == null) {
-        _internalController = TextEditingController();
+        _internalController = TextEditingController(text: widget.initialValue);
       }
       _effectiveController.addListener(_onTextChanged);
     }
@@ -610,10 +617,7 @@ class AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
     return SizedBox(
       width: widget.fullwidth
           ? double.infinity
-          : math.max(
-              fontSize,
-              _textSpanWidth * MediaQuery.textScalerOf(context).scale(1.0),
-            ),
+          : math.max(fontSize, _textSpanWidth),
       child: TextFormField(
         key: widget.textFieldKey,
         autovalidateMode: widget.autovalidateMode,
@@ -631,7 +635,6 @@ class AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
         enableSuggestions: widget.enableSuggestions,
         expands: widget.expands,
         focusNode: widget.focusNode,
-        initialValue: widget.initialValue,
         inputFormatters: widget.inputFormatters,
         keyboardAppearance: widget.keyboardAppearance,
         keyboardType: widget.keyboardType,
@@ -674,7 +677,7 @@ class AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
   ) {
     var span = TextSpan(
       style: widget.textSpan?.style ?? style,
-      text: widget.textSpan?.text ?? widget.data,
+      text: widget.textSpan?.text ?? _effectiveText,
       children: widget.textSpan?.children,
       recognizer: widget.textSpan?.recognizer,
     );
@@ -788,7 +791,8 @@ class AutoSizeTextFormFieldState extends State<AutoSizeTextFormField> {
       var textContents = text.text ?? '';
       word = textContents.replaceAll('\n', ' \n');
       // \n is 10, <space> is 32
-      if (textContents.codeUnitAt(textContents.length - 1) != 10 &&
+      if (textContents.isNotEmpty &&
+          textContents.codeUnitAt(textContents.length - 1) != 10 &&
           textContents.codeUnitAt(textContents.length - 1) != 32) {
         word += ' ';
       }

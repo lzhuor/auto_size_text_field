@@ -537,6 +537,9 @@ class AutoSizeTextFieldState extends State<AutoSizeTextField> {
   TextEditingController get _effectiveController =>
       widget.controller ?? _internalController!;
 
+  String get _effectiveText =>
+      widget.controller?.text ?? _internalController?.text ?? '';
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -672,7 +675,7 @@ class AutoSizeTextFieldState extends State<AutoSizeTextField> {
   ) {
     var span = TextSpan(
       style: widget.textSpan?.style ?? style,
-      text: widget.textSpan?.text ?? widget.data,
+      text: widget.textSpan?.text ?? _effectiveText,
       children: widget.textSpan?.children,
       recognizer: widget.textSpan?.recognizer,
     );
@@ -786,7 +789,8 @@ class AutoSizeTextFieldState extends State<AutoSizeTextField> {
       var textContents = text.text ?? '';
       word = textContents.replaceAll('\n', ' \n');
       // \n is 10, <space> is 32
-      if (textContents.codeUnitAt(textContents.length - 1) != 10 &&
+      if (textContents.isNotEmpty &&
+          textContents.codeUnitAt(textContents.length - 1) != 10 &&
           textContents.codeUnitAt(textContents.length - 1) != 32) {
         word += ' ';
       }
